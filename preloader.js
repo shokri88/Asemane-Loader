@@ -2,15 +2,17 @@
 (function (window, document) {
   'use strict';
   const cinematic = ['converge','crosswind','cascade','spiral','letters','blueprint','fold','blinds','mosaic','iris','pendulum','ribbon'];
-  const variants = ['breath', 'line', 'reveal', 'orbit', 'frame', 'rise', 'draw', 'assemble', 'weave', 'pulse', 'type', 'signature', ...cinematic];
+  const sideEntries = ['draw-sides', 'assemble-sides', 'weave-sides'];
+  const variants = ['breath', 'line', 'reveal', 'orbit', 'frame', 'rise', 'draw', 'assemble', 'weave', 'pulse', 'type', 'signature', ...cinematic, ...sideEntries];
   const script = document.currentScript;
   const defaultLogo = new URL('assets/logo.png', script ? script.src : document.baseURI).href;
   function create(options = {}) {
     const isScene = cinematic.includes(options.variant);
+    const isSideEntry = sideEntries.includes(options.variant);
     const reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
     const tempo = Number(options.speed) > 0 ? Number(options.speed) : (isScene ? 3.6 : 2.4);
-    const entrance = isScene && !reduced ? tempo * 1250 : 0;
-    const exitDuration = tempo * 650;
+    const entrance = (isScene || isSideEntry) && !reduced ? tempo * 1250 : 0;
+    const exitDuration = isSideEntry ? (reduced ? 0 : 480) : tempo * 650;
     const lifecycle = {entrance, exit:exitDuration};
     const started = Date.now();
     const host = options.target || document.body;
@@ -19,6 +21,7 @@
     el.className = 'asm-loader' + (options.inline ? ' asm-inline' : '');
     el.dataset.variant = variants.includes(options.variant) ? options.variant : 'line';
     if (isScene) el.classList.add('asm-scene');
+    if (isSideEntry) el.classList.add('asm-side-entry');
     el.dataset.theme = options.theme === 'dark' ? 'dark' : 'light';
     el.setAttribute('role', 'status');
     el.setAttribute('aria-live', 'polite');
@@ -33,7 +36,7 @@
     const mark = document.createElement('div'); mark.className = 'asm-mark';
     const logo = new Image(); logo.className = 'asm-logo'; logo.alt = ''; logo.src = options.logo || defaultLogo;
     mark.append(logo);
-    if (isScene || ['draw','assemble','weave','pulse','type','signature'].includes(el.dataset.variant)) {
+    if (isScene || isSideEntry || ['draw','assemble','weave','pulse','type','signature'].includes(el.dataset.variant)) {
       mark.classList.add('asm-segmented');
       logo.remove();
       // Each layer uses the exact original pixels, with independent clipping.
@@ -82,7 +85,16 @@
         if (!tiled && index === 0) crop.style.clipPath = 'polygon(0 0,100% 0,100% 21.1%,97% 21.1%,97% 12%,0 12%)';
         if (!tiled && index === 1) crop.style.clipPath = 'polygon(0 14%,97% 14%,97% 21.2%,100% 21.2%,100% 37.1%,0 37.1%)';
         const image = logo.cloneNode(); image.className = 'asm-logo asm-fragment';
-        crop.append(image); layer.append(crop); mark.append(layer);
+        crop.append(image); layer.append(crop);
+        if (isSideEntry) {
+          // Keep the side entrance separate from each piece's original motion.
+          const entry = document.createElement('span');
+          entry.className = 'asm-side-piece';
+          entry.append(layer);
+          mark.append(entry);
+        } else {
+          mark.append(layer);
+        }
       });
     }
     if (el.dataset.variant === 'reveal') { const copy = logo.cloneNode(); copy.classList.add('asm-logo-copy'); mark.append(copy); }
@@ -95,14 +107,14 @@
     function hide() {
       if (disposed) return;
       disposed = true; cleanup();
-      if (!isScene || reduced) {
+      if ((!isScene && !isSideEntry) || reduced) {
         el.classList.add('asm-leaving');
         removal = setTimeout(() => el.remove(), reduced ? 0 : 480);
         return;
       }
       // Finish assembling even when load fires immediately from cache.
       departure = setTimeout(() => {
-        el.classList.add('asm-scattering');
+        el.classList.add(isScene ? 'asm-scattering' : 'asm-leaving');
         removal = setTimeout(() => el.remove(), exitDuration);
       }, Math.max(0, entrance - (Date.now() - started)));
     }

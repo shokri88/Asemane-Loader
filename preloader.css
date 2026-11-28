@@ -43,11 +43,11 @@
 .asm-segmented .asm-fragment{position:absolute;inset:0;width:100%;height:100%;animation:none!important;opacity:1!important}
 .asm-piece{animation-duration:calc(var(--asm-speed)*2);animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.45,0,.2,1);transform-origin:center}
 .asm-segmented~.asm-detail{display:none}
-.asm-loader[data-variant="draw"] .asm-piece{animation-name:asm-draw;animation-delay:calc(var(--piece-index)*.13s)}
-.asm-loader[data-variant="assemble"] .asm-piece{animation-name:asm-assemble;--travel:-16px;animation-delay:calc(var(--piece-index)*.10s)}
-.asm-loader[data-variant="assemble"] .asm-piece:nth-child(even){--travel:16px}
-.asm-loader[data-variant="weave"] .asm-piece{animation-name:asm-weave;--travel:-5px;animation-delay:calc(var(--piece-index)*.14s)}
-.asm-loader[data-variant="weave"] .asm-piece:nth-child(even){--travel:5px}
+.asm-loader:is([data-variant="draw"],[data-variant="draw-sides"]) .asm-piece{animation-name:asm-draw;animation-delay:calc(var(--piece-index)*.13s)}
+.asm-loader:is([data-variant="assemble"],[data-variant="assemble-sides"]) .asm-piece{animation-name:asm-assemble;--travel:-16px;animation-delay:calc(var(--piece-index)*.10s)}
+.asm-loader[data-variant="assemble"] .asm-piece:nth-child(even),.asm-loader[data-variant="assemble-sides"] .asm-side-piece:nth-child(even) .asm-piece{--travel:16px}
+.asm-loader:is([data-variant="weave"],[data-variant="weave-sides"]) .asm-piece{animation-name:asm-weave;--travel:-5px;animation-delay:calc(var(--piece-index)*.14s)}
+.asm-loader[data-variant="weave"] .asm-piece:nth-child(even),.asm-loader[data-variant="weave-sides"] .asm-side-piece:nth-child(even) .asm-piece{--travel:5px}
 .asm-loader[data-variant="pulse"] .asm-piece{animation-name:asm-rhythm;animation-delay:calc(var(--piece-index)*.17s)}
 .asm-loader[data-variant="type"] .asm-piece:nth-child(n+5){animation-name:asm-word;animation-delay:calc((var(--piece-index) - 4)*.3s)}
 .asm-loader[data-variant="signature"] .asm-piece{animation-name:asm-draw;animation-delay:calc(var(--piece-index)*.17s)}
@@ -58,6 +58,35 @@
 @keyframes asm-rhythm{0%,100%{opacity:.25}35%,65%{opacity:1}}
 @keyframes asm-word{0%,14%{opacity:0;transform:translateY(5px);clip-path:inset(0 100% 0 0)}45%,80%{opacity:1;transform:translateY(0);clip-path:inset(0)}100%{opacity:0;transform:translateY(0);clip-path:inset(0)}}
 @media(prefers-reduced-motion:reduce){.asm-piece{animation:none!important;opacity:1!important;transform:none!important;clip-path:none!important}}
+
+/* 19–21: alternate horizontal edges without overriding the original piece transforms. */
+.asm-side-entry{overflow:hidden}
+.asm-side-entry.asm-inline{container-type:inline-size}
+.asm-side-piece{
+  --entry-distance:calc(50vw + var(--asm-size)/2);
+  --entry-direction:-1;
+  position:absolute;
+  inset:0;
+  animation:asm-side-arrive calc(var(--asm-speed)*.6) cubic-bezier(.25,.6,.35,1) both;
+}
+.asm-side-piece:nth-child(even){--entry-direction:1}
+.asm-side-entry.asm-inline .asm-side-piece{
+  --entry-distance:calc(50cqw + var(--asm-size)/2);
+  animation-name:asm-side-loop;
+  animation-duration:calc(var(--asm-speed)*2);
+  animation-iteration-count:infinite;
+}
+@keyframes asm-side-arrive{
+  from{transform:translateX(calc(var(--entry-distance)*var(--entry-direction)))}
+  to{transform:translateX(0)}
+}
+@keyframes asm-side-loop{
+  0%{transform:translateX(calc(var(--entry-distance)*var(--entry-direction)))}
+  30%,100%{transform:translateX(0)}
+  0%,92%{opacity:1}
+  100%{opacity:0}
+}
+
 /* 07–12: screen-edge entrance, assembled hold, load-triggered scatter. */
 .asm-loader.asm-scene{overflow:hidden;--edge-x:65vw;--edge-y:65vh}
 .asm-scene .asm-piece{animation:asm-arrive 1.4s cubic-bezier(.16,1,.3,1) var(--arrival-delay) both;will-change:transform,opacity}
