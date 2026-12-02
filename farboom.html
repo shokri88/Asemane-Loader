@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Farboom Shahr Pars | گالری پری‌لودر</title>
+  <link rel="stylesheet" href="preloader.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body class="farboom-gallery">
+  <div class="wrap">
+    <header>
+      <div class="brand" dir="ltr">
+        <img src="assets/farboom-logo.png" alt="Farboom Shahr Pars" width="1697" height="557">
+      </div>
+      <a class="gallery-link" href="index.html">گالری آسمانه</a>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow">PRELOADER GALLERY</div>
+          <h1><bdi lang="en">Farboom Shahr Pars</bdi></h1>
+          <p>۲۱ انیمیشن برای نشان و نوشتهٔ لوگوی فربوم شهر پارس</p>
+        </div>
+        <div class="edition" aria-hidden="true">21</div>
+      </section>
+      <div class="toolbar">
+        <div class="controls">
+          <div class="seg" aria-label="رنگ پیش‌نمایش">
+            <button type="button" class="active" data-theme="light" aria-pressed="true">روشن</button>
+            <button type="button" data-theme="dark" aria-pressed="false">تیره</button>
+          </div>
+          <select id="speed" aria-label="سرعت انیمیشن">
+            <option value="0">پیش‌فرض هر نمونه</option>
+            <option value="3.6">آرام</option>
+            <option value="5">بسیار آرام</option>
+            <option value="2.4">معمولی</option>
+          </select>
+          <button type="button" class="copy" id="pause" aria-pressed="false">توقف حرکت</button>
+        </div>
+      </div>
+      <section class="grid" id="grid" aria-label="نمونه‌های پری‌لودر"></section>
+      <section class="guide">
+        <div>
+          <h2>استفاده در سایت</h2>
+          <p>فایل‌های <bdi>preloader.css</bdi> و <bdi>preloader.js</bdi> و تصویر لوگو را به پروژه اضافه کنید. کد هر انیمیشن از دکمهٔ «کپی کد» در همان کارت قابل دریافت است.</p>
+        </div>
+        <pre><code id="integration-code"></code></pre>
+      </section>
+    </main>
+  </div>
+  <script type="application/json" id="gallery-config">
+    {
+      "cardSize": 228,
+      "fullSize": 312,
+      "logoOptions": {
+        "logo": "assets/farboom-logo.png",
+        "logoLayout": {
+          "aspectRatio": "1697 / 557",
+          "darkFilter": "brightness(3) saturate(.76)",
+          "regions": [
+            [0, 0, 20, 28],
+            [0, 28, 20, 50],
+            [0, 50, 20, 75],
+            [0, 75, 20, 100],
+            [23, 23, 61, 61],
+            [61, 23, 100, 61],
+            [23, 61, 100, 89]
+          ],
+          "wordmark": [23, 23, 100, 89]
+        }
+      },
+      "studyLabels": {
+        "draw": ["ترسیم نشان", "LINE BY LINE", "بخش‌های نشان به‌ترتیب باز می‌شوند و نام فربوم شکل می‌گیرد."],
+        "weave": ["بافت خطوط", "LINE WEAVE", "بخش‌های نشان و نوشته با حرکت متناوب کنار هم قرار می‌گیرند."],
+        "pulse": ["موج در فرم", "FORM RHYTHM", "موجی از نشان هندسی شروع می‌شود و به نوشته می‌رسد."],
+        "type": ["امضای نوشتاری", "WORD REVEAL", "نشان ثابت می‌ماند و نام و زیرنویس به‌ترتیب آشکار می‌شوند."],
+        "signature": ["امضای فربوم", "FARBOOM SIGNATURE", "نشان مرحله‌به‌مرحله شکل می‌گیرد و سپس نوشته آشکار می‌شود."]
+      }
+    }
+  </script>
+  <script src="preloader.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

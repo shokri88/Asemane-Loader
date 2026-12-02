@@ -39,16 +39,24 @@
     if (isScene || isSideEntry || ['draw','assemble','weave','pulse','type','signature'].includes(el.dataset.variant)) {
       mark.classList.add('asm-segmented');
       logo.remove();
-      // Each layer uses the exact original pixels, with independent clipping.
-      const regions = [
+      const layout = options.logoLayout;
+      if (layout) {
+        el.classList.add('asm-custom-layout');
+        mark.style.aspectRatio = layout.aspectRatio;
+        if (layout.darkFilter) el.style.setProperty('--asm-dark-logo-filter', layout.darkFilter);
+      }
+      // Copy the regions because some variants replace the original cuts.
+      const regions = layout ? [...layout.regions] : [
         [0,0,100,21.1], [0,14,100,37.1],
         [0,40,94.1,83.5], [97.1,40,100,74.2],
         [0,91.8,26.5,100], [28.8,91.8,75.8,100], [77.5,91.8,100,100]
       ];
       if (isScene && options.variant === 'letters') {
-        // Keep original wordmark pixels; reveal narrow strips as a typographic wave.
+        // Reveal the wordmark in 20 narrow strips.
         regions.splice(4);
-        for (let x = 0; x < 100; x += 5) regions.push([x,91.8,x+5,100]);
+        const [left,top,right,bottom] = layout?.wordmark || [0,91.8,100,100];
+        const width = (right - left) / 20;
+        for (let n = 0; n < 20; n++) regions.push([left + n * width,top,left + (n + 1) * width,bottom]);
       }
       const tiled = ['blinds','mosaic','iris','ribbon'].includes(options.variant);
       if (tiled) {
@@ -82,8 +90,13 @@
         }
         const crop = document.createElement('span'); crop.className = 'asm-crop';
         crop.style.clipPath = `inset(${top}% ${100-right}% ${100-bottom}% ${left}%)`;
-        if (!tiled && index === 0) crop.style.clipPath = 'polygon(0 0,100% 0,100% 21.1%,97% 21.1%,97% 12%,0 12%)';
-        if (!tiled && index === 1) crop.style.clipPath = 'polygon(0 14%,97% 14%,97% 21.2%,100% 21.2%,100% 37.1%,0 37.1%)';
+        if (layout) {
+          // Overlap adjacent cuts slightly to avoid antialiasing seams when assembled.
+          const insets = [top, 100-right, 100-bottom, left].map(value => `calc(${value}% - .5px)`);
+          crop.style.clipPath = `inset(${insets.join(' ')})`;
+        }
+        if (!layout && !tiled && index === 0) crop.style.clipPath = 'polygon(0 0,100% 0,100% 21.1%,97% 21.1%,97% 12%,0 12%)';
+        if (!layout && !tiled && index === 1) crop.style.clipPath = 'polygon(0 14%,97% 14%,97% 21.2%,100% 21.2%,100% 37.1%,0 37.1%)';
         const image = logo.cloneNode(); image.className = 'asm-logo asm-fragment';
         crop.append(image); layer.append(crop);
         if (isSideEntry) {
