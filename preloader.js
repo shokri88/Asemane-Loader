@@ -1,7 +1,8 @@
 /* AsmaneLoader — vanilla JS, no global CSS resets, no scroll locking. */
 (function (window, document) {
   'use strict';
-  const cinematic = ['converge','crosswind','cascade','spiral','letters','blueprint','fold','blinds','mosaic','iris','pendulum','ribbon'];
+  const engineering = ['site-survey','structural-frame','section-cut','cantilever','contours','modular-facade'];
+  const cinematic = ['converge','crosswind','cascade','spiral','letters','blueprint','fold','blinds','mosaic','iris','pendulum','ribbon', ...engineering];
   const sideEntries = ['draw-sides', 'assemble-sides', 'weave-sides'];
   const variants = ['breath', 'line', 'reveal', 'orbit', 'frame', 'rise', 'draw', 'assemble', 'weave', 'pulse', 'type', 'signature', ...cinematic, ...sideEntries];
   const script = document.currentScript;
@@ -21,6 +22,7 @@
     el.className = 'asm-loader' + (options.inline ? ' asm-inline' : '');
     el.dataset.variant = variants.includes(options.variant) ? options.variant : 'line';
     if (isScene) el.classList.add('asm-scene');
+    if (engineering.includes(options.variant)) el.classList.add('asm-engineering');
     if (isSideEntry) el.classList.add('asm-side-entry');
     el.dataset.theme = options.theme === 'dark' ? 'dark' : 'light';
     el.setAttribute('role', 'status');
@@ -58,7 +60,7 @@
         const width = (right - left) / 20;
         for (let n = 0; n < 20; n++) regions.push([left + n * width,top,left + (n + 1) * width,bottom]);
       }
-      const tiled = ['blinds','mosaic','iris','ribbon'].includes(options.variant);
+      const tiled = ['blinds','mosaic','iris','ribbon','modular-facade'].includes(options.variant);
       if (tiled) {
         regions.splice(0);
         if (options.variant === 'mosaic') {
