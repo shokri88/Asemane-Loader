@@ -15,7 +15,6 @@
     const entrance = (isScene || isSideEntry) && !reduced ? tempo * 1250 : 0;
     const exitDuration = isSideEntry ? (reduced ? 0 : 480) : tempo * 650;
     const lifecycle = {entrance, exit:exitDuration};
-    const started = Date.now();
     const host = options.target || document.body;
     if (!host) throw new Error('Create the loader after <body> exists.');
     const el = document.createElement('div');
@@ -116,22 +115,29 @@
     const detail = document.createElement('span'); detail.className = 'asm-detail';
     const label = document.createElement('span'); label.className = 'asm-sr'; label.textContent = options.label || 'در حال بارگذاری';
     stage.append(mark, detail); el.append(stage, label); host.append(el);
+    const started = performance.now();
+    // Include staggered pieces and pseudo-elements, but count only the first iteration.
+    if (!options.inline) {
+      let minimum = reduced ? 600 : tempo * 1000;
+      if (!reduced && el.getAnimations) {
+        for (const animation of el.getAnimations({subtree:true})) {
+          const {delay, duration} = animation.effect.getComputedTiming();
+          minimum = Math.max(minimum, delay + duration);
+        }
+      }
+      lifecycle.entrance = Math.max(entrance, minimum);
+    }
     let timer, removal, departure, disposed = false;
     function onLoad() { hide(); }
     function cleanup() { clearTimeout(timer); window.removeEventListener('load', onLoad); }
     function hide() {
       if (disposed) return;
       disposed = true; cleanup();
-      if ((!isScene && !isSideEntry) || reduced) {
-        el.classList.add('asm-leaving');
-        removal = setTimeout(() => el.remove(), reduced ? 0 : 480);
-        return;
-      }
-      // Finish assembling even when load fires immediately from cache.
+      const scatter = isScene && !reduced;
       departure = setTimeout(() => {
-        el.classList.add(isScene ? 'asm-scattering' : 'asm-leaving');
-        removal = setTimeout(() => el.remove(), exitDuration);
-      }, Math.max(0, entrance - (Date.now() - started)));
+        el.classList.add(scatter ? 'asm-scattering' : 'asm-leaving');
+        removal = setTimeout(() => el.remove(), reduced ? 0 : scatter ? exitDuration : 480);
+      }, Math.max(0, lifecycle.entrance - (performance.now() - started)));
     }
     function destroy() { disposed = true; cleanup(); clearTimeout(departure); clearTimeout(removal); el.remove(); }
     // Safety timeout prevents the overlay from blocking a site indefinitely.
